@@ -1,0 +1,7 @@
+# TDD green run — final state (implementation + manifest + docs)
+# date(UTC): 2026-12-26T08:01:53Z
+# command: PYTHONPATH=src:/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-program/acps-refactored/src python -m pytest -o addopts= -q
+# note: tests/test_runtime_contract.py exercises acps_refactored.native_runtime.connector_contract.load_manifests
+
+....................................                                     [100%]
+36 passed in 1.75s

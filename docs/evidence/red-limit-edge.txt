@@ -1,0 +1,66 @@
+# TDD red slice — review finding: a huge digit-string limit escaped ConnectorInputError as bare ValueError
+# date(UTC): 2026-12-26T08:01:47Z
+
+............F.......................                                     [100%]
+=================================== FAILURES ===================================
+__________ test_get_companies_invalid_payloads_are_rejected[payload5] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108fed1f0>
+http_server = <function http_server.<locals>.start at 0x108fd2ac0>
+payload = {'limit': '99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999...999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'}
+
+    @pytest.mark.parametrize(
+        "payload",
+        [
+            {"limit": 0},
+            {"limit": 101},
+            {"limit": True},
+            {"limit": "many"},
+            {"limit": 10.5},
+            {"limit": "9" * 5000},
+            {"after": 5},
+            {"after": "x" * 513},
+            {"limit": 5, "extra": 1},
+            "not a dict",
+            None,
+        ],
+    )
+    def test_get_companies_invalid_payloads_are_rejected(monkeypatch, http_server, payload):
+        server = http_server(lambda n, r: (200, {"results": []}))
+        _configure(monkeypatch, server)
+    
+        with pytest.raises(ConnectorInputError):
+>           CONNECTOR.invoke(GET_COMPANIES, payload)
+
+tests/test_hubspot_connector.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/acps_connector_hubspot.py:300: in invoke
+    return _get_companies(payload)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/acps_connector_hubspot.py:240: in _get_companies
+    limit = _limit(body, "limit", default=10, minimum=1, maximum=100)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'limit': '99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999...999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'}
+name = 'limit', default = 10, minimum = 1, maximum = 100
+
+    def _limit(
+        payload: dict[str, Any], name: str, *, default: int, minimum: int, maximum: int
+    ) -> int:
+        raw = payload.get(name)
+        if raw is None:
+            return default
+        if isinstance(raw, bool):
+            value: Any = None
+        elif isinstance(raw, int):
+            value = raw
+        elif isinstance(raw, str) and raw.isdigit():
+>           value = int(raw)
+                    ^^^^^^^^
+E           ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+src/acps_connector_hubspot.py:152: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_hubspot_connector.py::test_get_companies_invalid_payloads_are_rejected[payload5]
+1 failed, 35 passed in 1.76s

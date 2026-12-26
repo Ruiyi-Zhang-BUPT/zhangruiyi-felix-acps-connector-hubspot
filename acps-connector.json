@@ -1,0 +1,92 @@
+{
+  "schema": "acps-r-connector/v0.2",
+  "api_version": "acps-r-connector-api/v0.2",
+  "connector_id": "deerflow.hubspot",
+  "version": "0.1.0",
+  "entrypoint": "acps_connector_hubspot:CONNECTOR",
+  "provider_aic": "1.2.156.3088.1.1.34C2.478BDF.3GF546.0JU4",
+  "capabilities": [
+    {
+      "id": "deerflow.hubspot.get_companies",
+      "title": "HubSpot 公司分页查询",
+      "description": "读取一页 HubSpot 公司（limit/after 游标分页），返回 companies 与 next_after。只读，不创建记录；需要 crm.objects.companies.read。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "每页条数（1-100），默认 10"
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "上一页返回的 next_after 游标；不传则取第一页"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "crm.company.read",
+        "crm.enrichment"
+      ],
+      "max_data_class": "sensitive_personal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "deerflow.hubspot.create_contact",
+      "title": "HubSpot 创建联系人",
+      "description": "按 email 创建 HubSpot 联系人，可选 firstname/lastname/phone/company/jobtitle，返回联系人 id 与 properties。仅在调用时写入；需要 crm.objects.contacts.write。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "联系人邮箱（必填）"
+          },
+          "firstname": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "lastname": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "jobtitle": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "crm.contact.create",
+        "crm.lead.capture"
+      ],
+      "max_data_class": "sensitive_personal",
+      "allow_raw_sensitive": true,
+      "retention_days": 30
+    }
+  ]
+}

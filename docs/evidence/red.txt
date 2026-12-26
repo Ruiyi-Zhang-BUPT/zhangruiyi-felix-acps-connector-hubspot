@@ -1,0 +1,20 @@
+# TDD red run (tests written, no src/acps_connector_hubspot.py or manifest yet)
+# date(UTC): 2026-12-26T07:45:06Z
+# command: PYTHONPATH=src:/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-program/acps-refactored/src python -m pytest -o addopts= -q
+
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_hubspot_connector.py _______________
+ImportError while importing test module '/Users/likeruiyi/Documents/deepseek-harness/default-workspace/acps-connectors/zhangruiyi-felix-acps-connector-hubspot/tests/test_hubspot_connector.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../../.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hubspot_connector.py:11: in <module>
+    from acps_connector_hubspot import (
+E   ModuleNotFoundError: No module named 'acps_connector_hubspot'
+=========================== short test summary info ============================
+ERROR tests/test_hubspot_connector.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.04s
